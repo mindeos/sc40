@@ -987,6 +987,7 @@ export const SCRIPTS = {
         '¿La aureola? Viene con el puesto. Queda elegante, ¿verdad?',
       ]);
       S.set('metScooby');
+      S.set('omamoriPend'); // al marcharse, Scooby le para por el omamori de la cola (scoobyOmamori)
       if (S.flag('invites')) await UI.say('Scooby', '¿Una invitación para nosotros? No nos perderíamos esa fiesta por nada.');
       invite('scooby', 'Scooby');
       await UI.say('Scooby', 'Por cierto: si encuentras calcetines desparejados, tráemelos. Te doy una moneda de gachapón por cada pareja. Pero pareja de verdad: los dos del mismo dibujo.');
@@ -1005,6 +1006,21 @@ export const SCRIPTS = {
     }
     if (S.flag('cuyTemple')) await UI.say('Scooby', 'Los consejos, ahora, pídeselos a Cuca, que por fin se la entiende. Yo me quedo con los calcetines.');
     else await UI.say('Scooby', 'Un consejo de sabio: ' + hint());
+  },
+  // Tras la primera charla, cuando Colgadín se aleja, Scooby le para: lleva su omamori morado atado a la cola
+  async scoobyOmamori(scene) {
+    S.d.flags.omamoriPend = false; S.set('omamori');
+    // Primero le ve de espaldas (con la cola y el omamori a la vista); al contestar, Colgadín se da la vuelta
+    await UI.say('Scooby', ['¡Eh, eh! ¡Colgadín, espera un momento!', 'Eso que llevas atado en la cola… ¿Es mi omamori? ¿El morado?']);
+    const sc = scene.ents.find((o) => o.e.id === 'scooby'), p = scene.p;
+    if (sc) { const dx = sc.cx - p.x, dy = sc.cy - p.y; p.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'); scene.place(); }
+    await UI.say(C, 'Sí. Lo llevo siempre conmigo. No me lo quito ni para dormir.');
+    await UI.say('Scooby', [
+      '¡Snif, snif! Lo sabía. Todavía huele un poquito a mí.',
+      'Ese amuleto me protegió muchos años. Ahora que yo estoy aquí arriba, te protege a ti.',
+      'Por eso nunca te pasa nada malo, ni aunque falles en un juego: siempre puedes volver a intentarlo. Eso es cosa mía.',
+      'Cuídalo bien. Y no lo mojes, que luego tarda mucho en secarse.',
+    ]);
   },
   async cuca(scene) {
     if (!S.flag('cuy')) {

@@ -294,6 +294,13 @@ export class WorldScene extends Phaser.Scene {
         }
       }
 
+      // Tras la primera charla con Scooby, al alejarse unas baldosas, Scooby le llama por el omamori de la cola
+      if (State.flag('omamoriPend') && !this.running) {
+        const sc = this.ents.find((o) => o.on && o.e.id === 'scooby');
+        const d = sc && Math.hypot(sc.cx - p.x, sc.cy - p.y);
+        if (d > 2.5 * TILE && d < 8 * TILE) this.run('scoobyOmamori');
+      }
+
       const target = this.findTarget();
       this.bubble.setVisible(!!target);
       if (target) {
