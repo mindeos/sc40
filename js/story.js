@@ -151,7 +151,7 @@ function sockClue() {
 // Coleowe le trae a Colgadín un juego de mesa para Cait: tiene tres, pero solo uno le parece buena idea
 async function coleoweGift() {
   if (S.d.gifts.includes('sushigo')) return;
-  await UI.say('Coleowe', 'Te he traído un juego de mesa. Para Cait. Tengo tres. Elige.');
+  await UI.say('Coleowe', 'He traído juegos de mesa. Para Cait. Tengo tres. Elige.');
   const NO = {
     Root: ['Root. Gatos con ejército, pájaros burócratas y un mapa enorme…', 'Seguro que Mindeos se queda dormido a mitad de la partida jugando con Cait. Roncando encima del bosque. ¿No prefieres otro?'],
     Zombicide: ['Zombicide. Una ciudad infestada de zombis, supervivientes a la desesperada y un montón de miniaturas que preparar antes de empezar…', 'Si Cait lo saca, creo que Mindeos va a huir corriendo. Más rápido que de los propios zombis. ¿No prefieres otro?'],
@@ -411,7 +411,7 @@ export const SCRIPTS = {
     if (S.flag('r2')) return UI.say(R, 'El segundo número es el 9. Y ahora calla, que empieza el capítulo. (La tele sigue apagada.)');
     await UI.say(R, [
       '¡Chsss! Estoy viendo «Apartamento para tres». Sí, con la tele apagada: esa serie solo existe en la cabeza de Cait y no pasó del piloto.',
-      'En los anuncios, que son todos, me entretengo contando lo que hay en mi salón. Mi número sale de una cuenta.',
+      'En los anuncios me entretengo contando lo que hay en mi salón. Mi número sale de una cuenta.',
       'Multiplica los COJINES ROSAS por las TAZAS. Al resultado súmale los CUADROS. Y a eso réstale las PLANTAS.',
       'Cuenta solo lo de este cuarto. Y mira bien por los rincones, que soy muy desordenada.',
     ]);
@@ -727,7 +727,7 @@ export const SCRIPTS = {
     if (S.flag('horno')) { await UI.say(M, 'La muralla ha quedado para comérsela. Pero NO te la comas. Te estoy mirando. Bueno, no: tengo los ojos cerrados. Pero te oigo masticar.'); return bye(); }
     if (!S.flag('metMantecas')) {
       await UI.say(M, '¡Bienvenido a la Pastelería Real! Yo soy Mantecas y aquí tienes a Manteca2. Últimamente le ha dado muy fuerte con Drag Race.');
-      await UI.say('Manteca2', '¡Hola, hola, shiushi! ¡Bienvenido al taller! Hoy hornearemos con tacones.');
+      await UI.say('Manteca2', '¡Hola, hola, shiushi! ¡Bienvenido al taller! En el minireto de hoy, hornearemos con tacones.');
       await UI.say(M, [
         'Aquí se hornea el mazapán con el que se reconstruye la muralla del castillo. Almendra y azúcar, nada más. Ni purpurina.',
         'Y vamos fatal de tiempo: cada vez que tapamos un agujero, alguien se come otro.',
@@ -1201,7 +1201,7 @@ export const SCRIPTS = {
         '¡Awawa! Bienvenido a KAPADOKYA. Soy Siri. Sí, soy un damán. No, no soy un conejillo de Indias. Mira qué dientecitos.',
         'Aquí vivimos en madrigueras excavadas en las chimeneas de hadas. Y esos globos de ahí arriba son nuestros.',
         '¿Globos para una fiesta? De esos grandes no, que no caben por la puerta. Pero de los de fiesta tenemos un montón.',
-        'Te los daría… pero mis sobrinos no dejan nada en paz hasta que alguien les gana a su juego favorito.',
+        'Te los daría… pero antes tienes que ganar a mis sobrinos a su juego favorito.',
         'Se pasan un calcetín de madriguera en madriguera. Si consigues quitárselo tres veces, los globos son tuyos.',
       ]);
       S.set('metSiri');
@@ -1272,7 +1272,10 @@ export const SCRIPTS = {
   async houseLaw() { await UI.say('', 'Bufete cerrado. Horario de atención: cuando ella quiera, que para eso es autosuficiente.'); },
   async houseA() { await UI.say('', 'Hay una nota en la puerta: «He ido al Combini, vuelvo en cinco minutos». La nota tiene telarañas. Parece que alguien dejó a su familia atrás.'); },
   async houseB() { await UI.say('', ['Por la ventana se ven unas estanterías medio vacías, con unos pocos peluches.', 'Parece que a Cait ya no le caben más peluches en casa y ha empezado a regalárselos a su vecina.']); },
-  async houseC() { await UI.say('', 'Nadie abre. En el buzón pone: «No se admite publicidad. Calcetines, sí».'); },
+  async houseC() { await UI.say('', [
+    'Nadie abre. En el buzón pone: «No se admite publicidad. Calcetines, sí».',
+    'Asoma una carta certificada de su vecina, la abogada: «Por la presente le informo de que no puede usted colocar ningún contador de luz en la isla».',
+  ]); },
 
   // ---------------------------------------------------------- Combini
   async combini() {
@@ -1336,7 +1339,7 @@ export const SCRIPTS = {
   },
 
   // ---------------------------------------------------------- Varios
-  async signCait() { await UI.say('', 'Un cartel de madera pintado a mano: «CAIT». Alguien le ha dibujado un corazoncito en la esquina.'); },
+  async signCait() { await UI.say('', 'Un cartel de madera pintado a mano: «CAIT». Alguien le ha dibujado un owito en la esquina.'); },
   async boats() { await UI.say(C, ['Un embarcadero con dos barquitas amarradas. Se mecen muy tranquilas.', 'Hoy no hay tiempo para remar: ¡hay una fiesta que preparar!']); },
   async signCross() { await UI.say('', 'Norte: Casa de Cait · Oeste: Casa de Lolete\nEste: templo, bosque y castillo · Sur: Casa Fucsia, Combini y Aeropuerto'); },
   async signDock(scene) {

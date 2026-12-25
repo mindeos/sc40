@@ -14,6 +14,22 @@ export const PUZZLES = [
   { n: 7, path: [[0, 2], [0, 1], [0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [6, 1], [6, 2], [6, 3], [5, 3], [4, 3], [4, 2], [3, 2], [2, 2], [2, 3], [1, 3], [1, 4], [0, 4], [0, 5], [0, 6], [1, 6], [2, 6], [3, 6], [4, 6], [4, 5], [5, 5], [6, 5], [6, 6]], fixed: [] },
 ];
 const C = 20, COLORS = [0xffe066, 0xe2574c, 0x3f8fd8, 0x82cc6a, 0xf7a8c0];
+// Cifras dibujadas píxel a píxel (6x9): el texto normal, a tan baja resolución, sale con los bordes difuminados
+const DIGITS = [
+  '.####. ##..## ##..## ##..## ##..## ##..## ##..## ##..## .####.',
+  '..##.. .###.. ####.. ..##.. ..##.. ..##.. ..##.. ..##.. ######',
+  '.####. ##..## ....## ....## ...##. ..##.. .##... ##.... ######',
+  '.####. ##..## ....## ....## ..###. ....## ....## ##..## .####.',
+  '...##. ..###. .####. ##.##. ##.##. ###### ...##. ...##. ...##.',
+  '###### ##.... ##.... #####. ....## ....## ....## ##..## .####.',
+  '.####. ##..## ##.... ##.... #####. ##..## ##..## ##..## .####.',
+  '###### ....## ....## ...##. ...##. ..##.. ..##.. ..##.. ..##..',
+].map((d) => d.split(' '));
+function drawDigit(g, v, x, y, color) {
+  const dots = (dx, dy) => DIGITS[v].forEach((row, j) => { for (let i = 0; i < 6; i++) if (row[i] === '#') g.fillRect(x + i + dx, y + j + dy, 1, 1); });
+  g.fillStyle(0x10201a, 1); dots(1, 1); // sombra
+  g.fillStyle(color, 1); dots(0, 0);
+}
 const key = (x, y) => x + ',' + y;
 
 // ¿Las casillas marcadas forman un único cable válido? (también lo usa la prueba automática)
@@ -43,7 +59,6 @@ export class LucesScene extends Phaser.Scene {
     Sound.music('navidad');
     this.idx = 0; this.lit = false;
     this.g = this.add.graphics();
-    this.texts = [];
     this.loadPuzzle();
     this.lock = true;
     UI.say('Owito de Navidad', [
@@ -60,11 +75,6 @@ export class LucesScene extends Phaser.Scene {
     this.cur = { x: this.A[0], y: this.A[1] };
     this.rows = Array.from({ length: n }, (_, i) => pz.path.filter((p) => p[1] === i).length);
     this.cols = Array.from({ length: n }, (_, i) => pz.path.filter((p) => p[0] === i).length);
-    this.texts.forEach((t) => t.destroy());
-    const st = { fontFamily: 'Pixelify', fontSize: '16px', color: '#ffffff' };
-    this.tRow = this.rows.map((v, i) => this.add.text(this.ox - 10, this.oy + i * C + C / 2, v, st).setOrigin(0.5));
-    this.tCol = this.cols.map((v, i) => this.add.text(this.ox + i * C + C / 2, this.oy - 9, v, st).setOrigin(0.5));
-    this.texts = [...this.tRow, ...this.tCol];
     this.nextMove = 0;
     UI.minibar(`Casa de la Navidad · Luces ${this.idx + 1}/${PUZZLES.length}`, { reset: () => { if (!this.lock && !UI.busy) { Sound.sfx('undo'); this.loadPuzzle(); } }, exit: () => this.exit() });
   }
@@ -140,8 +150,8 @@ export class LucesScene extends Phaser.Scene {
     g.fillStyle(0xffe066).fillTriangle(sx, sy - 7, sx - 6, sy + 5, sx + 6, sy + 5).fillTriangle(sx, sy + 8, sx - 6, sy - 3, sx + 6, sy - 3);
     g.lineStyle(2, 0xffffff, 0.6 + 0.4 * Math.sin(time / 150)).strokeRect(ox + this.cur.x * C, oy + this.cur.y * C, C, C);
     // Números: verde si cuadran, rojo si sobran
-    const col = (have, want) => (have === want ? '#82cc6a' : have > want ? '#e2574c' : '#ffffff');
-    this.tRow.forEach((t, r) => t.setColor(col([...on].filter((k) => +k.split(',')[1] === r).length, this.rows[r])));
-    this.tCol.forEach((t, c) => t.setColor(col([...on].filter((k) => +k.split(',')[0] === c).length, this.cols[c])));
+    const col = (have, want) => (have === want ? 0x82cc6a : have > want ? 0xff7a6e : 0xffffff);
+    this.rows.forEach((v, r) => drawDigit(g, v, ox - 13, oy + r * C + 6, col([...on].filter((k) => +k.split(',')[1] === r).length, v)));
+    this.cols.forEach((v, c) => drawDigit(g, v, ox + c * C + 7, oy - 13, col([...on].filter((k) => +k.split(',')[0] === c).length, v)));
   }
 }
