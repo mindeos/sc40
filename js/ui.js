@@ -396,7 +396,7 @@ export const UI = {
         if (mir) h += `<li><span>🪞</span><span class="grow">Espejos de mano</span><small>${mir}/3</small></li>`;
         h += `<li><span>🔒</span><span class="grow">Candado de la alcantarilla</span><small>${f.r1 ? 1 : '?'} ${f.r2 ? 9 : '?'} ${f.r3 ? 8 : '?'} ?</small></li>`;
         if (f.nota) h += '<li><span>📝</span><span class="grow">Nota de Cuca: <span class="ruso">Д Ш Д Ю Ж</span></span></li>';
-        if (f.imanes) h += '<li><span>🧲</span><span class="grow">Imanes de la nevera: <span class="ruso">ЖБЛ</span> = SOL · <span class="ruso">ШЮЯ</span> = TÍA · <span class="ruso">ЛДЦ</span> = LEY</span></li>';
+        if (f.imanes) h += '<li><span>🧲</span><span class="grow">Imanes de la nevera: <span class="ruso">ФГДЖБ</span> = QUESO · <span class="ruso">ШЯПШЯ</span> = TARTA · <span class="ruso">ЭЮЯГ</span> = MIAU</span></li>';
       }
       h += '</ul><h3>Regalos para Cait</h3><ul>';
       h += d.gifts.length ? d.gifts.map((id) => `<li><span>${ic(GIFTS[id].icon)}</span><span class="grow">${esc(GIFTS[id].name)} <small>${esc(GIFTS[id].desc)}</small></span>${GIFTS[id].album ? '<button class="btn" data-act="album">Abrir</button>' : ''}</li>`).join('') : '<li class="todo">Todavía ninguno</li>';

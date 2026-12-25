@@ -39,6 +39,7 @@ SONGS = {
     'navidad': ('Casa de la Navidad', 192),     # sale de music/navidad.mid (solo suena en la Casa de la Navidad)
     'sweetfamosa': ('Sweet Famosa', 192),       # sale de music/sweetfamosa.mid («Girl like me»)
     'logro': ('Música Logro 2', 128, dict(whole=True, search=True)),
+    'logro_corto': ('Música Logro', 0),  # sale de music/logro.mid: la versión corta, para objetos y regalos
     'gym': ('Fitness Fattory', 0),     # solo MIDI (music/gym.mid); el gimnasio ahora se llama Fitness Bartory
     'fuxia': ('Fuxia', 0),             # solo MIDI
     'casa': ('Casa de Cait', 0),        # solo MIDI (music/casa.mid): la casa de Cait
@@ -56,8 +57,11 @@ MIDI_OPTS = {
     'isla': dict(roles=dict(melody=[6, 8, 7], bass=[3], chords=[4, 9]), melody_shift=-12, max_beats=116),
     # Bosque de los monos: pista 3 = melodía doblada en octavas (5 = adorno), 2 = bajo, 4 = acompañamiento
     'bosque': dict(roles=dict(melody=[3, 5], bass=[2], chords=[4]), melody_shift=-12),
-    # Música de logro: pista 2 = melodía, 3 = segunda voz, 4 = bajo
-    'logro': dict(roles=dict(melody=[2], bass=[4], chords=[3]), melody_shift=-12),
+    # Música de logro: pista 2 = melodía, 3 = segunda voz, 4 = bajo. Va en tresillos: sub=12 (en semicorcheas salía coja).
+    # La versión anterior, en semicorcheas, está en music/logro-anterior.json (o se regenera quitando sub y arp).
+    'logro': dict(roles=dict(melody=[2], bass=[4], chords=[3]), melody_shift=-12, sub=12, arp=False),
+    # Logro corto (regalos, objetos): la última frase de la larga, tal cual (de la negra 12 al final, 8 negras)
+    'logro_corto': dict(src='logro', roles=dict(melody=[2], bass=[4], chords=[3]), melody_shift=-12, sub=12, arp=False, start_beat=12),
     # Apartamento de las ratitas: 1 = voz, 4 = guitarra solista (suena cuando la voz calla), 3 = bajo, 5 = acordes
     # Ojo: el MIDI empieza con 9 negras en 1/4 antes del 4/4, así que el compás n del 4/4 (desde 0) empieza en la negra
     # 9 + 4n. Bucle de la segunda estrofa con su estribillo: compases 37-66 (2 de guitarra, la estrofa «So no one told you
@@ -371,8 +375,10 @@ def main():
         if only and sid not in only and sid in prev:
             out[sid] = prev[sid]
             continue
-        if os.path.exists(f'music/{sid}.mid'):  # hay MIDI: conversión exacta
-            song, info = midi_song(f'music/{sid}.mid', MIDI_OPTS.get(sid, {}))
+        mopts = dict(MIDI_OPTS.get(sid, {}))
+        midi = f"music/{mopts.pop('src', sid)}.mid"  # src: MIDI de otra canción
+        if os.path.exists(midi):  # hay MIDI: conversión exacta
+            song, info = midi_song(midi, mopts)
             out[sid] = song
             print(f'{sid:12s}', 'MIDI', info)
             continue

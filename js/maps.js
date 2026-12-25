@@ -317,6 +317,8 @@ function ratitas() {
   m.beam = { src: [5, 8], dir: [0, 1], mirrors: PEDS.map(([id, tx, ty]) => ({ id, tx, ty })), fixed: FIXED.map(([tx, ty, st]) => ({ tx, ty, st })), gems: GEMS, target: [23, 8], stop: [24, 8] };
   m.ent({ id: 'kai_sleep', tex: 'kai_sleep', tx: 24, ty: 8, solid: true, script: 'kaiSleep', when: () => !S.flag('kai') });
   m.ent({ id: 'kai', npc: 'kai', tx: 23, ty: 8, solid: true, script: 'kai', when: () => S.flag('kai') });
+  // Después de la fiesta: Tango, al otro lado de la puerta (24, 7), enfrente de Kai y sin taparla
+  m.ent({ id: 'tango', npc: 'tango', tx: 25, ty: 8, solid: true, script: 'tango', when: () => S.flag('fin') && S.flag('kai') });
   // Al cruzar la puerta del cuarto de Cuy, con Kai ya despierto, Colgadín le deja la invitación de paso
   m.ent({ id: 'kai_door', kind: 'step', tx: 24, ty: 7, script: 'kaiDoor', when: () => S.flag('kai') && !S.d.invited.includes('kai') });
   m.ent({ id: 'hatch', tx: 27, ty: 10, solid: true, texFn: () => (S.flag('hatchOpen') ? 'hatch_open' : 'hatch'), script: 'hatch' });

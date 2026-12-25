@@ -11,8 +11,8 @@ import { fuxiaQuiz, GOAL } from './fuxia.js';
 const S = State;
 const C = 'Colgadín';
 
-// Aviso de objeto conseguido. `big` hace sonar la Música de Logro.
-function give(text, big = false) { if (big) Sound.logro(); else Sound.sfx('get'); UI.toast(text); UI.updateHud(); }
+// Aviso de objeto conseguido. `big` hace sonar la Música de Logro corta (la larga es para las pruebas: Sound.logro()).
+function give(text, big = false) { if (big) Sound.logro(true); else Sound.sfx('get'); UI.toast(text); UI.updateHud(); }
 function invite(id, name) { if (S.flag('invites') && S.invite(id)) give(`{invites} Invitación entregada a ${name}`); }
 function gift(id) { if (S.gift(id)) give(`{gift} ${GIFTS[id].name}`, true); }
 const shuffle = (a) => a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((v) => v[1]);
@@ -193,7 +193,7 @@ export const SCRIPTS = {
     S.set('intro');
   },
   async invites() {
-    Sound.logro();
+    Sound.logro(true);
     await UI.say('', [
       '¡Has conseguido las INVITACIONES para la fiesta de Cait!',
       'En letra pequeña pone: «Esta invitación NO ha sido generada con IA».',
@@ -374,6 +374,17 @@ export const SCRIPTS = {
     await UI.say('Kai', '¡¡MIAU!!');
     await UI.say('', 'Kai se lanza a cazar el puntito y deja libre la puerta del último cuarto.');
   },
+  // Sorpresa de después de la fiesta: el segundo gato del apartamento, al otro lado de la puerta
+  async tango() {
+    const T = 'Tango';
+    if (!S.flag('metTango')) {
+      S.set('metTango');
+      await UI.say('', 'Junto a la puerta hay un gatito gris oscuro que antes no estaba. Te mira como si llevara ahí toda la vida.');
+      await UI.say(T, '¡Miau!');
+      return UI.say(C, ['En el collar pone «Tango». ¡Es el nuevo de la familia!', 'Y por detrás, en letra pequeña: «No dejar rollos de papel a la vista. Los destroza».', 'Bienvenido, Tango. Kai te enseñará colorimetría.']);
+    }
+    await UI.say(T, 'Prrrr… (Tiene un trocito de papel higiénico pegado en el bigote.)');
+  },
   async mirrorFixed() { await UI.say('', 'Un espejo atornillado al suelo sobre una base de piedra. No se puede girar ni quitar: habrá que contar con él.'); },
   async gem(scene, ent) { await UI.say('', `Un cristal ${ent.id === 'gem_r' ? 'rojo' : 'azul'} sobre una peana. La luz que lo atraviesa sale teñida de su color.`); },
   // Cocina: cinco quesos. Primero los de tamaño par (2.º y 4.º), de menor a mayor; luego los impares al revés (5.º, 3.º y 1.º)
@@ -460,9 +471,9 @@ export const SCRIPTS = {
   async fridge() {
     S.set('imanes');
     await UI.say('', [
-      'La nevera está llena de imanes de letras raras que forman tres palabras. Debajo de cada una, alguien ha pegado una etiqueta:',
+      'La nevera está llena de imanes de letras raras que forman tres palabras. Debajo de cada una, alguien ha pegado un post-it:',
       '«ФГДЖБ» = QUESO\n«ШЯПШЯ» = TARTA\n«ЭЮЯГ» = MIAU',
-      '(La etiqueta de QUESO tiene marcas de dientecitos. La de MIAU, pelos de gato negro.)',
+      '(El post-it de QUESO tiene marcas de dientecitos. El de MIAU, pelos de gato negro.)',
     ], { ruso: true });
   },
   async note() {

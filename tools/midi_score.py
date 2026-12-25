@@ -110,7 +110,7 @@ def bass_from(chord_sounding, total):
     return out
 
 
-def midi_to_song(path, max_beats=None, drums_channel=9, roles=None, melody_shift=0, start_beat=None, bass_from_chords=False, bpm=None, vol=1.0, chord_shift=0, by_channel=False, beat=1, shift_all=False, carry=False, sub=4):
+def midi_to_song(path, max_beats=None, drums_channel=9, roles=None, melody_shift=0, start_beat=None, bass_from_chords=False, bpm=None, vol=1.0, chord_shift=0, by_channel=False, beat=1, shift_all=False, carry=False, sub=4, arp=True):
     """roles (opcional, para arreglos con varias pistas): dict con listas de nº de pista
          melody: pistas de melodía por orden de prioridad (si la primera calla, suena la siguiente)
          bass:   pistas del bajo
@@ -127,7 +127,8 @@ def midi_to_song(path, max_beats=None, drums_channel=9, roles=None, melody_shift
        carry: si el bucle empieza a mitad de compás, las notas que ya estaban sonando (p. ej. un acorde largo de la mano
              izquierda) se conservan desde el inicio del bucle en vez de descartarse; así la vuelta no deja un hueco.
        sub: pasos por negra (4 = semicorcheas). 12 para canciones con tresillos, que en semicorcheas salen cojos; los
-             arpegios de los acordes siguen yendo a semicorcheas."""
+             arpegios de los acordes siguen yendo a semicorcheas.
+       arp: False si la pista de acordes es en realidad una segunda voz: suena con sus propios ataques, sin arpegiar."""
     div, midi_bpm, notes = read_midi(path)
     bpm = bpm or midi_bpm / beat
     if by_channel: notes = [(a, b, n, ch, ch) for a, b, n, _, ch in notes]
@@ -159,6 +160,9 @@ def midi_to_song(path, max_beats=None, drums_channel=9, roles=None, melody_shift
             b = bas[0][s][0] if bas[0][s] else None
             lo.append((b + 12 if b is not None and b < 40 else b, b in bas[1][s]))
             c = cho[0][s]
+            if not arp:
+                mid.append((c[-1] + chord_shift if c else None, bool(c) and c[-1] in cho[1][s]))
+                continue
             k = max(1, sub // 4)                                              # arpegio a semicorcheas, sea cual sea la rejilla
             mid.append((c[(s // k) % len(c)] + chord_shift if c else None, s % k == 0))   # arpegio: cada semicorchea, la siguiente nota del acorde
         if bass_from_chords: lo = bass_from(cho[0], total)

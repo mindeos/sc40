@@ -134,9 +134,10 @@ export const Sound = {
       m.next = Math.max(m.next, t0) + dur;
     }
   },
-  logro() {
+  // Logro grande (pruebas superadas) o, con corto = true, la versión breve (objetos y regalos)
+  logro(corto = false) {
     if (!this.ctx) return;
-    this.jingle('logro');
+    this.jingle(corto ? 'logro_corto' : 'logro');
   },
   // Efectos grabados (monos, Patito, awawas): assets/audio/sfx_<nombre>.mp3
   // Carga por adelantado efectos grabados, para que el primero no llegue tarde

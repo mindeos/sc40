@@ -181,6 +181,14 @@ const CHARS = {
     p.px(K, [5, 4 + o], [6, 4 + o], [5, 5 + o], [6, 5 + o], [7, 5 + o], [12, 4 + o], [13, 4 + o], [11, 5 + o], [12, 5 + o], [13, 5 + o]);
     p.ell(9, 8.5 + o, 4.4, 3.6, K).px('#c8e03a', [7, 8 + o], [11, 8 + o]).px('#e58a8a', [9, 10 + o]).px(KL, [6, 10 + o], [12, 10 + o]);
   },
+  // Tango: gatito gris oscuro, el nuevo de la familia, algo más pequeño que Kai (sale al otro lado de la puerta tras la fiesta)
+  tango(p, dir, o, f) {
+    const K = '#555a66', KL = '#767c8a';
+    p.px(K, [12, 16], [13, 15], [13 + (f ? 1 : 0), 14], [13, 13 - (f ? 1 : 0)]);
+    p.ell(8.5, 14.5, 3.2, 2.6, K).rect(6, 16, 2, 1, KL).rect(9, 16, 2, 1, KL);
+    p.px(K, [5, 7 + o], [5, 8 + o], [6, 8 + o], [11, 7 + o], [11, 8 + o], [10, 8 + o]);
+    p.ell(8.5, 10.5 + o, 3.6, 2.9, K).px('#6fd66a', [6, 10 + o], [10, 10 + o]).px('#e58a8a', [8, 12 + o]).px(KL, [5, 12 + o], [11, 12 + o]);
+  },
   // Rey Peludito: gato peludo beige con corona
   peludito(p, dir, o) {
     const F = '#d9c3a0', L = '#eadbc0', PK = '#f0a8b0', Y = '#e8b820';
@@ -1700,7 +1708,7 @@ export function gachaIcon(id) {
 }
 
 export const WALKERS = ['colgadin', 'lolete', 'tigrito', 'cuy', 'patito', 'heladoncio', 'heladoncioh'];
-export const NPCS = ['owito_m', 'owi_jos', 'owi_lel', 'owi_cas', 'owi_dor', 'owi_mor', 'owi_col', 'owi_cul', 'heladoncioh', 'fuxia', 'scooby', 'cuca', 'lolete', 'perrunfli', 'bart', 'mono', 'tigrito', 'ratita_p', 'ratita_o', 'ratita_b', 'kai', 'cuy',
+export const NPCS = ['owito_m', 'owi_jos', 'owi_lel', 'owi_cas', 'owi_dor', 'owi_mor', 'owi_col', 'owi_cul', 'heladoncioh', 'fuxia', 'scooby', 'cuca', 'lolete', 'perrunfli', 'bart', 'mono', 'tigrito', 'ratita_p', 'ratita_o', 'ratita_b', 'kai', 'tango', 'cuy',
   'peludito', 'mantecas', 'manteca2', 'patito', 'capybara', 'owito_w', 'owito_k', 'owito_v', 'owito_g', 'owito_c', 'owito_t', 'heladoncio', 'owinken', 'clon', 'owito_n', 'owito_r', 'owito_x', 'awawa', 'siri', 'ovejoncio', 'gato', 'gatot'];
 
 export function makeTextures(scene) {
