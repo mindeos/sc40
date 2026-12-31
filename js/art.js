@@ -590,6 +590,15 @@ function statue(kind) {
   if (kind === 5) for (const [x, y] of [[14, 0], [15, 0], [16, 0], [17, 0], [16, 1], [15, 2], [14, 3], [15, 3], [16, 3], [17, 3]]) p.set(x, y, '#4a4a44');
   return p;
 }
+// Silla plegable de actor: lona de color c (sombra d) y un emblema en el respaldo
+function actorChair(c, d, emblem) {
+  const p = new PX(13, 15), W = '#8a5a2a', WL = '#c98f4e';
+  p.rect(1, 1, 1, 8, W).rect(11, 1, 1, 8, W).rect(2, 1, 9, 3, c).rect(2, 4, 9, 1, d);
+  p.rect(1, 6, 2, 1, WL).rect(10, 6, 2, 1, WL).rect(2, 8, 9, 1, c).rect(2, 9, 9, 1, d);
+  p.line(3, 10, 9, 13, W).line(9, 10, 3, 13, WL);
+  emblem(p);
+  return p.outline(INK);
+}
 function sofa(back, seat, arm) {
   const p = new PX(32, 20);
   p.rect(1, 1, 30, 10, back).rect(1, 9, 30, 8, seat).rect(1, 6, 4, 11, arm).rect(27, 6, 4, 11, arm).rect(15, 9, 1, 8, arm).rect(3, 17, 3, 2, '#6e4520').rect(26, 17, 3, 2, '#6e4520');
@@ -1083,6 +1092,9 @@ const OBJ = {
     p.line(3, 23, 7, 4, '#8a5a2a').line(13, 23, 9, 4, '#8a5a2a').rect(2, 4, 12, 12, '#fff6dc').rect(3, 5, 10, 10, '#bfe3f7').ell(8, 11, 3.5, 3, '#d9c3a0').rect(6, 6, 5, 2, '#e8b820').px(BLACK, [7, 10], [9, 10]).rect(2, 16, 12, 1, '#8a5a2a');
     return p.outline(INK);
   },
+  // Sillas de las actrices de «Owicked» (Teatro Real): la de Elfaba, verde con su sombrero; la de Glinda, rosa con una estrella
+  chair_elfaba: () => actorChair('#4fb36a', '#2f8f5a', (p) => p.px(BLACK, [6, 1], [5, 2], [6, 2], [4, 3], [5, 3], [6, 3], [7, 3])),
+  chair_glinda: () => actorChair('#f7a8c0', '#e07a9e', (p) => p.px('#fff6b0', [6, 1], [5, 2], [6, 2], [7, 2], [5, 3], [7, 3])),
   throne() { // trono del Rey Peludito: respaldo de terciopelo rojo con marco dorado y remate de corona
     const p = new PX(34, 44), G = '#e8b820', GD = '#c98f1e', GL = '#ffe27a', R = '#c8202c', RD = '#8f1520', RL = '#e2574c';
     p.rect(6, 6, 22, 28, G).rect(8, 8, 18, 25, R).rect(10, 10, 14, 21, RD).rect(8, 8, 18, 1, RL);

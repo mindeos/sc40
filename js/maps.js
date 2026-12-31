@@ -433,6 +433,9 @@ function castillo() {
   m.ent({ id: 'teatro_r', tx: 6, ty: 7, script: 'teatro' });
   m.ent({ id: 'owito_t', npc: 'owito_t', tx: 3, ty: 9, solid: true, script: 'owitoT' });
   m.ent({ id: 'owito_c', npc: 'owito_c', tx: 8, ty: 9, solid: true, script: 'owitoC' });
+  // Guiño: las sillas de Elfaba y Glinda, a la izquierda del teatro
+  m.ent({ id: 'silla_elfaba', tex: 'chair_elfaba', tx: 1, ty: 6, solid: true, script: 'sillaElfaba' });
+  m.ent({ id: 'silla_glinda', tex: 'chair_glinda', tx: 2, ty: 6, solid: true, script: 'sillaGlinda' });
 
   // Estanque de los Capybaras
   for (const [x, y] of [[26, 5], [26, 7], [27, 9], [28, 10], [30, 10], [36, 10], [38, 8], [27, 3], [37, 3], [26, 6], [29, 11], [37, 10]]) m.deco('reeds', x, y);

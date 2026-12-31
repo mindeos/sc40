@@ -732,6 +732,15 @@ export const SCRIPTS = {
   },
   async owitoT() { await UI.say('Owito tanuki', 'Yo hago de mono volador. Llevo sombrero porque el presupuesto no daba para alas.'); },
   async owitoC() { await UI.say('Owito de la suerte', 'El rosa combina bien con el verde. Lo dice el libreto, lo dice el telón y lo digo yo.'); },
+  // Guiño: las sillas de las protagonistas de «Owicked», junto al teatro
+  async sillaElfaba() {
+    await UI.say('', 'Una silla plegable de lona verde, con un sombrero de bruja en el respaldo. Pone «Elfaba».');
+    await UI.say(C, 'Mejor no me siento. Seguro que es de alguna actriz.');
+  },
+  async sillaGlinda() {
+    await UI.say('', 'Una silla plegable de lona rosa, con una estrella en el respaldo. Pone «Glinda».');
+    await UI.say(C, 'Mejor no me siento. Seguro que es de alguna actriz.');
+  },
   async mantecas(scene) {
     const M = 'Mantecas';
     const bye = () => UI.say('Manteca2', '¡Dragsta pronto, shiushi!'); // al despedirse
