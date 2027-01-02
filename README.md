@@ -55,6 +55,8 @@ y abrir <http://127.0.0.1:8040>.
 Pulsa **Mayús+D** durante el juego (o abre la página con `?dev`) para activarlo; queda guardado en el navegador hasta que se vuelva a pulsar.
 
 - Aparece la pestaña 🛠 en el menú: «Saltar» da por superada una prueba y todas las anteriores, y hay botones para ir a cada zona y sumar monedas.
+- «Completar al 100 %» deja la partida terminada; guarda antes una copia y «Volver a mi partida» la recupera.
+- «Superar Maze» la deja al 106 %, con la recreativa superada y la estrella para volar (menú → «Cosas»). También guarda la copia.
 - Dentro de cualquier minijuego, **Mayús+W** o el botón «⏭ Ganar» lo superan al instante.
 
 ## Atajos de prueba

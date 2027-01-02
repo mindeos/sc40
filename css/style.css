@@ -318,3 +318,52 @@ body { display: flex; flex-direction: column; align-items: center; justify-conte
 .cr-disc.on { opacity: 1; }
 .cr-disc p { font-size: calc(3.7 * var(--u)); line-height: 1.15; margin: calc(0.9 * var(--u)) 0; color: #e9e2ff; max-width: calc(90 * var(--u)); }
 .cr-disc .cr-disc-h { font-size: calc(6 * var(--u)); color: #ffe066; letter-spacing: .2em; margin-bottom: calc(2.5 * var(--u)); }
+
+/* Recreativa («Maze»): la pantalla recuerda al juego original de Cait (hierba, cuadrícula y banda blanca translúcida, con su
+   misma letra) y el mueble y los botones son los de este juego */
+@font-face { font-family: 'Pixelify Sans'; src: url('../fonts/pixelify-sans.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
+#maze {
+  position: absolute; inset: 0; display: grid; grid-template-columns: 1fr auto 1fr; gap: calc(1.6 * var(--u)); animation: mazein .3s;
+  background: #c8803c repeating-linear-gradient(90deg, rgba(122, 74, 32, .35) 0 calc(0.3 * var(--u)), transparent 0 calc(6 * var(--u)));
+}
+@keyframes mazein { from { opacity: 0; } }
+#maze main {
+  position: relative; width: calc(60 * var(--u)); height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(0.7 * var(--u));
+  background-size: calc(23.5 * var(--u)) auto; background-position: center; image-rendering: pixelated; font-family: 'Pixelify Sans', sans-serif;
+  border: solid var(--ink); border-width: 0 calc(0.8 * var(--u)); box-shadow: 0 0 0 calc(0.8 * var(--u)) #7a4a20, 0 0 0 calc(1.1 * var(--u)) var(--ink);
+}
+#maze header { width: calc(47 * var(--u)); padding: calc(0.3 * var(--u)) 0 calc(0.5 * var(--u)); text-align: center; background: rgba(255, 255, 255, .6); font-size: calc(2.3 * var(--u)); line-height: 1.15; white-space: nowrap; }
+/* Para que se lea sobre la hierba: el fondo se desenfoca y las letras llevan un contorno blanco */
+#maze header, #maze section {
+  --o: calc(0.22 * var(--u)); -webkit-backdrop-filter: blur(calc(0.5 * var(--u))); backdrop-filter: blur(calc(0.5 * var(--u)));
+  text-shadow: var(--o) 0 #fff, calc(-1 * var(--o)) 0 #fff, 0 var(--o) #fff, 0 calc(-1 * var(--o)) #fff,
+    var(--o) var(--o) #fff, calc(-1 * var(--o)) var(--o) #fff, var(--o) calc(-1 * var(--o)) #fff, calc(-1 * var(--o)) calc(-1 * var(--o)) #fff;
+}
+#maze section .btn { text-shadow: none; }
+#maze header p { margin: 0; }
+#maze header b { font: 400 calc(3 * var(--u))/0.8 'Pixelify', monospace; } /* cifras con la letra del juego: en la otra, el 5 parece una S */
+#maze header i { font-style: normal; margin-left: calc(3 * var(--u)); }
+#maze canvas { display: block; width: calc(47 * var(--u)); height: calc(47 * var(--u)); image-rendering: pixelated; outline: calc(0.15 * var(--u)) solid #5cae3f; }
+#maze canvas.sky { position: absolute; inset: 0; width: 100%; height: 100%; outline: 0; pointer-events: none; }
+#maze canvas.sky[hidden] { display: none; }
+#maze section { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(1.6 * var(--u)); text-align: center; background: rgba(255, 255, 255, .6); font-size: calc(2.7 * var(--u)); }
+#maze section[hidden] { display: none; }
+#maze section > * { margin: 0; }
+#maze h2 { font-size: calc(6 * var(--u)); line-height: 1; }
+#maze h2:has(+ h3) { font-size: calc(12 * var(--u)); }
+#maze h3 { font-size: calc(3.6 * var(--u)); font-weight: 400; }
+#maze footer { font-size: calc(2.2 * var(--u)); }
+#maze .pick { display: flex; align-items: center; gap: calc(1.4 * var(--u)); }
+#maze .pick span { width: calc(26 * var(--u)); font-size: calc(3.4 * var(--u)); font-weight: 700; line-height: 1.1; }
+#maze .pick small { display: block; font-size: calc(2.4 * var(--u)); font-weight: 400; }
+#maze .btn:disabled { opacity: .35; cursor: default; }
+#maze aside {
+  justify-self: end; align-self: start; width: calc(16 * var(--u)); margin: calc(1.6 * var(--u)) calc(0.6 * var(--u)) 0 0; padding: calc(0.6 * var(--u)); text-align: center; font-size: calc(2.4 * var(--u)); line-height: 1.15;
+  background: var(--paper); border: calc(0.35 * var(--u)) solid var(--ink); border-radius: calc(1 * var(--u)); box-shadow: 0 calc(0.5 * var(--u)) 0 var(--ink);
+}
+#maze aside > * { display: block; }
+#maze h1 { margin: 0 0 calc(0.4 * var(--u)); font: 700 calc(5 * var(--u))/1 'Pixelify Sans', sans-serif; color: var(--accent); }
+#maze aside small { opacity: .7; font-size: calc(2.1 * var(--u)); }
+#maze nav { align-self: start; justify-self: start; display: flex; flex-direction: column; gap: calc(1.3 * var(--u)); margin: calc(1.6 * var(--u)) 0 0 calc(0.6 * var(--u)); }
+#maze nav .btn { width: calc(15 * var(--u)); font-size: calc(2.8 * var(--u)); }
+#maze main:has(section:not([hidden])) + nav button:not([data-b='exit']) { display: none; } /* en la portada y el final solo hace falta «Salir» */

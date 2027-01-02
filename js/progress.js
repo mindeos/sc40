@@ -1,9 +1,11 @@
-// Porcentaje de juego completado. Cada cosa conseguida cuenta un punto; el 100 % exige hacerlo todo.
+// Porcentaje de juego completado. Cada cosa conseguida cuenta un punto; el 100 % exige hacerlo todo. Superar la recreativa
+// («Maze»), que solo sale con el 100 %, suma BONUS por encima: el juego acaba de verdad al 106 %.
 import { State, CHARACTERS, GACHA, GIFTS, TOTAL_SOCKS, SOCK_DESIGNS } from './state.js';
 
-const STORY = ['invites', 'lolete', 'tigrito', 'caveOpen', 'r1', 'r2', 'r3', 'kai', 'cuy', 'hatchOpen', 'cuyTemple',
+export const STORY = ['invites', 'lolete', 'tigrito', 'caveOpen', 'r1', 'r2', 'r3', 'kai', 'cuy', 'hatchOpen', 'cuyTemple',
   'pato', 'simon', 'horno', 'andamios', 'gateOpen', 'narwal', 'cali', 'tediHack', 'tedi', 'tarta', 'luces', 'globos', 'gramola', 'fin'];
-const SIDE = ['paella'];
+export const SIDE = ['paella'];
+export const BONUS = 6;
 
 export function completion() {
   const d = State.d, f = d.flags;
@@ -23,5 +25,5 @@ export function completion() {
   ];
   const done = parts.reduce((n, p) => n + Math.min(p.done, p.total), 0), total = parts.reduce((n, p) => n + p.total, 0);
   // Solo marca 100 si de verdad está todo; nunca redondea hacia arriba
-  return { pct: done >= total ? 100 : Math.min(99, Math.floor((done / total) * 100)), done, total, parts };
+  return { pct: done >= total ? (f.mazeDone ? 100 + BONUS : 100) : Math.min(99, Math.floor((done / total) * 100)), done, total, parts };
 }

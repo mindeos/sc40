@@ -9,6 +9,7 @@ import { SCRIPTS } from '../story.js';
 import { traceBeam, beamColor } from '../beam.js';
 
 const SPEED = 74; // ×2 con el truco #iwannagofast (State.d.flags.fast)
+const MOUNT = 350, FLY = 1000, HURRY = 1.3; // vuelo en la estrella: los mismos tiempos que en la recreativa (js/scenes/maze.js)
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 let TILES = null;
 
@@ -37,6 +38,8 @@ export class WorldScene extends Phaser.Scene {
     this.p = { x: pos.x, y: pos.y, dir: pos.dir || 'down', moving: false, anim: 0 };
     this.shadow = this.add.image(0, 0, 'shadow').setAlpha(0.25);
     this.pSpr = this.add.image(0, 0, 'colgadin_down_0').setOrigin(0.5, 1);
+    this.pet = this.add.image(pos.x, pos.y - 20, 'estrellita').setVisible(false); // la estrella de la recreativa, si ya la tiene
+    this.noPet = false;
     this.trail = Array.from({ length: 80 }, () => ({ x: pos.x, y: pos.y, dir: this.p.dir }));
     this.followers = [];
     // Origen en un píxel entero (4 de 9) y posición redondeada: con 0,5 la columna del «!» caía entre dos píxeles y a veces no se pintaba
@@ -46,12 +49,15 @@ export class WorldScene extends Phaser.Scene {
     // Cámara
     const cam = this.cameras.main, mw = m.w * TILE, mh = m.h * TILE;
     cam.roundPixels = true;
-    if (mw > cam.width && mh > cam.height) { cam.setBounds(0, 0, mw, mh); cam.startFollow(this.pSpr, true, 1, 1, 0, 8); }
+    this.follows = mw > cam.width && mh > cam.height;
+    if (this.follows) { cam.setBounds(0, 0, mw, mh); cam.startFollow(this.pSpr, true, 1, 1, 0, 8); }
     else cam.setScroll(-(cam.width - mw) / 2, -(cam.height - mh) / 2);
     cam.fadeIn(250);
 
+    this.flight = null;
     this.sync();
     this.place();
+    if (this.landing) { this.landing = false; this.startFlight(true); }
     this.region = undefined;
     this.running = false;
     this.saveT = 0;
@@ -187,6 +193,59 @@ export class WorldScene extends Phaser.Scene {
     this.cameras.main.once('camerafadeoutcomplete', () => { this.gone = false; this.scene.restart(); });
   }
 
+  // Vuelo en la estrella de la recreativa: se sube, da una vuelta de campana y se va; en el destino, lo mismo al revés
+  fly(map, tx, ty) {
+    this.gone = true;
+    this.bubble.setVisible(false);
+    this.startFlight(false, { map, x: tx * TILE + 8, y: ty * TILE + 12, dir: 'left' });
+    Sound.jingle('mazeStar', 1);
+  }
+  startFlight(land, to = null) {
+    const cam = this.cameras.main, p = this.p, dir = !land && p.dir === 'left' ? -1 : 1;
+    if (this.follows) { cam.stopFollow(); cam.centerOn(this.pSpr.x, this.pSpr.y - 8); } // la cámara se queda en tierra
+    const star = this.add.image(0, 0, 'estrella'), dog = this.add.image(0, 0, 'colgadin_side_0');
+    const g = this.add.graphics().setDepth(8e5), box = this.add.container(0, 0, [star, dog]).setDepth(8e5 + 1).setScale(land ? -dir : dir, 1);
+    this.flight = { land, to, dir, star, dog, g, box, t: 0, ox: Math.round(p.x), oy: Math.round(p.y) - 6 };
+    this.pSpr.setVisible(false); this.shadow.setVisible(false);
+    if (land) Sound.sfx('mazeLand');
+    this.drawFlight(0);
+  }
+  drawFlight(ms) {
+    const F = this.flight, { land, dir, g } = F, total = MOUNT + FLY;
+    if (F.done) return;
+    F.t += land ? ms * HURRY : ms;
+    const t = land ? Math.max(0, total - F.t) : Math.min(total, F.t);
+    const at = (v) => {
+      const f = Math.max(0, (v - MOUNT) / FLY), a = Math.min(1, f / 0.45) * Math.PI * 2, u = Math.max(0, (f - 0.45) / 0.55);
+      return { x: F.ox + dir * (Math.sin(a) * 24 + u * 45 + u * u * 200), y: F.oy - (1 - Math.cos(a)) * 19 - u * u * 250, r: u ? -dir * Math.min(0.6, u * 2) : -dir * a };
+    };
+    g.clear();
+    for (let n = 14; n > 0; n--) { // rastro de estrellitas
+      const v = land ? t + n * 38 : t - n * 38;
+      if (v < MOUNT || v > total) continue;
+      const q = at(v), s = n < 6 ? 2 : 1, x = Math.round(q.x + Math.sin(n * 2.4) * 5), y = Math.round(q.y + Math.cos(n * 3.1) * 5);
+      g.fillStyle([0xfff6b0, 0xffe23c, 0xff9a70, 0xffffff][(Math.floor(t / 38) + n) % 4]);
+      g.fillRect(x - s, y, s * 3, s).fillRect(x, y - s, s, s * 3);
+    }
+    const q = at(t), up = Math.min(1, t / 160), charge = !land && t < MOUNT ? Math.round(Math.sin(t / 14)) : 0; // tiembla antes de salir
+    F.box.setPosition(Math.round(q.x) + charge, Math.round(q.y)).setRotation(q.r);
+    F.star.setY(up * 5).setAlpha(up);
+    F.dog.setY(-up * 5 - Math.sin(up * Math.PI) * 5);
+    if (land && t <= 0) { // en tierra: vuelve el Colgadín de siempre
+      F.box.destroy(); g.destroy();
+      this.flight = null;
+      this.pSpr.setVisible(true); this.shadow.setVisible(true);
+      if (this.follows) this.cameras.main.startFollow(this.pSpr, true, 1, 1, 0, 8);
+    } else if (!land) {
+      if (F.t > total - 200 && !F.fading) { F.fading = true; this.cameras.main.fadeOut(200); }
+      if (F.t >= total + 40) {
+        F.done = true; this.landing = true;
+        State.d.pos = F.to; State.save();
+        this.scene.restart();
+      }
+    }
+  }
+
   // Lanza un minijuego; al volver, Colgadín aparece en la baldosa (tx, ty)
   startScene(key, tx, ty) {
     this.gone = true;
@@ -222,7 +281,8 @@ export class WorldScene extends Phaser.Scene {
       if (o.e.bob) o.spr.y = o.by - 2 + Math.sin(time / 250) * 1.5;
     }
 
-    const free = !UI.busy && !this.running && !this.gone;
+    if (this.flight) this.drawFlight(Math.min(delta, 50));
+    const free = !UI.busy && !this.running && !this.gone && !this.flight;
     p.moving = false;
     if (!free) { Input.nudge = null; this.nudgeTo = null; } // un toque durante un diálogo no se convierte en paso luego
     if (free) {
@@ -339,6 +399,19 @@ export class WorldScene extends Phaser.Scene {
     } else Input.take('a');
 
     this.place();
+    this.drawPet(time, dt);
+  }
+
+  // La estrella de la recreativa flota junto a Colgadín, a su espalda, y le sigue con un poco de retraso
+  drawPet(time, dt) {
+    const s = this.pet, p = this.p, on = State.flag('mazeDone') && !this.noPet && !this.flight;
+    if (on) {
+      const x = p.x + (p.dir === 'right' ? -13 : 13), y = p.y - 17, k = s.visible ? 1 - Math.exp(-7 * dt) : 1; // al aparecer, ya en su sitio
+      this.petX = k === 1 ? x : this.petX + (x - this.petX) * k;
+      this.petY = k === 1 ? y : this.petY + (y - this.petY) * k;
+      s.setPosition(Math.round(this.petX), Math.round(this.petY + Math.sin(time / 320) * 2)).setDepth(p.y + 0.2);
+    }
+    s.setVisible(on);
   }
 
   place() {

@@ -12,6 +12,22 @@ const COMPOSED = {
       { wave: 'triangle', vol: 0.17, notes: 'C3:8 G2:4 G2:8 C3:4 C3:8 F3:6 C3:4 G2:4 C3:6' },
     ],
   },
+  // Recreativa: sintonías de la estrella y del final (la música, «maze», sale de music/maze.mid)
+  mazeStar: { // se sube a la estrella (dos saltitos que cargan) y sale disparado: barrido hacia arriba y destellos que se alejan
+    bpm: 750,
+    tracks: [
+      { wave: 'square', vol: 0.075, notes: 'D5:1 A5:1 D5:1 A5:1 E5:1 B5:1 E5:1 B5:1 -:1 C5:1 D5:1 E5:1 G5:1 A5:1 C6:1 D6:1 E6:1 G6:1 A6:1 C7:1 D7:2 A6:1 D7:1 -:1 G6:1 C7:1 -:1 D7:1 G7:1 -:1 D7:1 G7:1' },
+      { wave: 'triangle', vol: 0.15, notes: 'D3:2 D3:2 E3:2 E3:2 -:1 C4:1 E4:1 G4:1 C5:1 E5:1 G5:1 C6:1 E6:1 G6:1 C7:2 -:13' },
+    ],
+  },
+  mazeEnd: {
+    bpm: 210,
+    tracks: [
+      { wave: 'square', vol: 0.09, notes: 'G4:1 C5:1 E5:1 G5:2 E5:1 F5:1 A5:1 C6:2 B5:1 G5:1 C6:4' },
+      { wave: 'square', vol: 0.045, notes: 'E4:3 C5:3 A4:3 D5:3 E5:4' },
+      { wave: 'triangle', vol: 0.17, notes: 'C3:3 C4:3 F3:3 G3:3 C3:4' },
+    ],
+  },
   // (la música de la casa de Cait, «casa», sale ahora de music/casa.mid: ver tools/make_music.py)
 };
 
@@ -170,6 +186,12 @@ export const Sound = {
       case 'gacha': this.seq(['C5', 'D5', 'E5', 'F5', 'G5', 'A5', 'B5', 'C6', null, 'G6'], 0.06); break;
       case 'rep': this.seq(['G4', 'C5', 'E5'], 0.05, 'square', 0.1); break;
       case 'biang': this.seq(['C3', null, 'C3'], 0.12, 'sawtooth', 0.14); break;
+      // Recreativa («Maze»)
+      case 'mazeApple': this.seq(['G5', 'D6'], 0.05); this.note(170, t, 0.05, 'sawtooth', 0.06); break; // mordisco
+      case 'mazeLand': this.seq(['D7', 'C7', 'A6', 'G6', 'E6', 'D6', 'C6', 'A5', 'G5', 'E5', 'D5', 'C5', null, null, 'G4', 'C5'], 0.06, 'triangle', 0.12); break; // baja en la estrella y se apea
+      case 'mazeGold': this.seq(['G5', 'B5', 'D6', 'G6', 'D6', 'G6'], 0.06); break;
+      case 'mazeHole': this.seq(['G4', 'E4', 'C4', null, 'C4', 'E4', 'G4'], 0.04, 'triangle', 0.18); break;
+      case 'mazeIce': this.seq(['E6', 'D6', 'C6', 'B5', 'A5'], 0.035, 'triangle', 0.1); break;
       case 'undo': this.seq(['A4', 'E4'], 0.05, 'triangle', 0.15); break;
     }
   },

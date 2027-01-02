@@ -1,6 +1,8 @@
 // Modo debug: permite dar por superadas las pruebas ya probadas y teletransportarse.
 // Se activa con Mayús+D (o añadiendo ?dev a la dirección). Dentro de un minijuego, Mayús+W lo gana al instante.
-import { State, CHARACTERS } from './state.js';
+import { State, CHARACTERS, GACHA, GIFTS, SOCK_DESIGN, SOCK_DESIGNS, fresh } from './state.js';
+import { STORY, SIDE } from './progress.js';
+import { LEVELS } from './maze-levels.js';
 
 const S = State;
 const f = (...k) => k.forEach((x) => { S.d.flags[x] = true; });
@@ -86,9 +88,10 @@ export function skipTo(id) {
   S.save();
 }
 
+// Destinos del modo debug y también de la estrella de la recreativa (guion «volar»)
 export const PLACES = [
   ['Casa de Cait', 'cait', 6, 7], ['Templo', 'isla', 31, 18], ['Gimnasio', 'helada', 24, 19], ['Bosque', 'isla', 40, 12],
-  ['Muelle', 'isla', 9, 10], ['Kapadokya', 'isla', 46, 33], ['Apartamento', 'ratitas', 2, 11], ['Castillo', 'castillo', 5, 15], ['Isla Helada', 'helada', 19, 21],
+  ['Muelle', 'isla', 9, 10], ['Kapadokya', 'isla', 46, 33], ['Apartamento', 'ratitas', 2, 11], ['Castillo', 'castillo', 5, 15], ['Isla Helada', 'helada', 19, 21], ['Combini', 'isla', 37, 31],
 ];
 export function teleport(i) {
   const [, map, tx, ty] = PLACES[i];
@@ -108,6 +111,34 @@ export function startParty() {
 export function inviteAll() {
   for (const c of CHARACTERS) if (!S.d.invited.includes(c.id)) S.d.invited.push(c.id);
   S.save();
+}
+
+// Deja la partida al 100 %, junto al Combini, como si se acabara de conseguir. Antes guarda una copia de la partida de
+// verdad, para poder volver a ella con restore100() (si ya hay una copia, no se pisa)
+const COPY = 'sc40_antes_del_100';
+export const has100Copy = () => !!localStorage.getItem(COPY);
+export function complete100() {
+  if (!has100Copy()) localStorage.setItem(COPY, JSON.stringify(S.d));
+  for (const s of STEPS) if (!S.flag(s.flag)) s.apply();
+  // Un paso puede constar como hecho sin todas sus marcas (partidas antiguas o deshechas a medias): se ponen las que falten
+  f(...[...STORY, ...SIDE].filter((k) => !S.flag(k)), 'biang', 'hat', 'heladaFrio');
+  no('metMaze', 'mazeDone', 'maze', 'omamoriPend'); // lo del postjuego, por estrenar
+  Object.assign(S.d, { vales: Math.max(1, S.d.vales), party: [], socks: Object.keys(SOCK_DESIGN), traded: SOCK_DESIGNS.map((_, i) => i), gacha: GACHA.map((g) => g.id), gifts: Object.keys(GIFTS) });
+  S.d.pos = { map: 'isla', x: 37 * 16 + 8, y: 31 * 16 + 12, dir: 'up' };
+  inviteAll(); // también guarda
+}
+// Lo mismo, con la recreativa ya superada: al cargar el mapa salta la escena en la que Colgadín se queda la estrella (106 %)
+export function completeMaze() {
+  complete100();
+  f('metMaze', 'mazeDone');
+  S.d.flags.maze = { open: LEVELS.length, best: [] };
+  S.after = 'recreativaFin';
+  S.save();
+}
+export function restore100() {
+  S.d = Object.assign(fresh(), JSON.parse(localStorage.getItem(COPY)));
+  S.save();
+  localStorage.removeItem(COPY);
 }
 
 // Vuelve a la exploración recargando el mapa (desde cualquier escena)

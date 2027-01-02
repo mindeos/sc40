@@ -22,6 +22,7 @@ import { RobotScene } from './scenes/robot.js';
 import { CombateScene } from './scenes/combate.js';
 import { TitleBgScene } from './scenes/titlebg.js';
 import { MovilScene } from './scenes/movil.js';
+import { MazeScene } from './scenes/maze.js';
 import './story.js';
 
 class BootScene extends Phaser.Scene {
@@ -92,7 +93,7 @@ const game = new Phaser.Game({
   audio: { noAudio: true },
   input: { keyboard: false },
   scale: { mode: Phaser.Scale.NONE },
-  scene: [BootScene, WorldScene, SokobanScene, CaliScene, MonosScene, PatoScene, SimonScene, HornoScene, LucesScene, TediScene, TartaScene, FiestaScene, AwawasScene, OtamaScene, RitmoScene, RobotScene, CombateScene, TitleBgScene, MovilScene],
+  scene: [BootScene, WorldScene, SokobanScene, CaliScene, MonosScene, PatoScene, SimonScene, HornoScene, LucesScene, TediScene, TartaScene, FiestaScene, AwawasScene, OtamaScene, RitmoScene, RobotScene, CombateScene, TitleBgScene, MovilScene, MazeScene],
 });
 
 game.events.once('ready', () => {

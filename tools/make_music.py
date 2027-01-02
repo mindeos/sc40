@@ -44,6 +44,7 @@ SONGS = {
     'fuxia': ('Fuxia', 0),             # solo MIDI
     'casa': ('Casa de Cait', 0),        # solo MIDI (music/casa.mid): la casa de Cait
     'inquisicion': ('Dragon Age', 0),
+    'maze': ('Crash Bandicoot Theme', 0),  # solo MIDI (music/maze.mid): la recreativa
     'titulo': ('Pantalla título', 0),
     'creditos': ('Créditos', 0),       # solo MIDI (music/creditos.mid = «Créditos.mid», «Texas Hold 'Em»): móvil de Cait y créditos
     'perrunfli': ('Perrunfli', 0),     # solo MIDI (music/perrunfli.mid): el campo de nabos de Perrunfli  # solo MIDI (music/titulo.mid): la pantalla de título  # solo MIDI (music/inquisicion.mid): la mesa de guerra de los Owitos del castillo
@@ -159,6 +160,11 @@ MIDI_OPTS = {
     # entero, 16 compases justos. Lo que sigue (negras 83-99, el interludio) casi no tiene melodía y sonaba como un hueco
     # en blanco antes de volver a empezar; así vuelve a la anacrusa del estribillo sin parón (unos 35 s).
     'creditos': dict(roles=dict(melody=[5], bass=[3], chords=[6, 4]), melody_shift=12, start_beat=19, max_beats=64),
+    # Recreativa (music/maze.mid = «Crash Bandicoot Theme.mid»), do a 151: 0 = vibráfono, 1 = bajo; batería fuera. El vibráfono
+    # lleva la melodía y, en la parte central (compases 14-23), también los graves mientras el bajo calla: split los separa.
+    # La segunda voz es la misma melodía una octava por debajo, muy bajita, para darle cuerpo. Bucle de los compases 3-23,
+    # sin el barrido de entrada: el 24 repite el 3, así que la vuelta es la del original (unos 33 s).
+    'maze': dict(split=(0, 60, 9), roles=dict(melody=[0], bass=[1, 9], chords=[0]), chord_shift=-12, arp=False, start_beat=8, max_beats=84, vol=0.8),
     # Teatro de los Owitos: 2 = melodía en octavas, 0 = bajo, 1 = piano
     # Sin la intro de piano (compases 1-5): bucle de los compases 6-30, el tema del violín entero (A y B). El 30 acaba
     # resolviendo en re♭, que es justo donde arranca el tema en el 6, así que vuelve sin costura (unos 46 s).

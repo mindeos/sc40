@@ -4,6 +4,7 @@
 //           C/i/c castillo · o suelo de madera · W pared · x vacío
 import { rng } from './art.js';
 import { State, SOCK_DESIGN } from './state.js';
+import { completion } from './progress.js';
 
 export const TILE = 16;
 const SOLID_TILES = '~rCicWVxqLYZ';
@@ -141,7 +142,10 @@ function isla() {
   m.ent({ id: 'combini_door', tx: 34, ty: 30, script: 'combini' });
   m.ent({ id: 'gatolleta_l', tx: 35, ty: 30, script: 'gatolleta' });
   m.ent({ id: 'gatolleta_r', tx: 36, ty: 30, script: 'gatolleta' });
-  m.ent({ id: 'gachapon', tex: 'gachapon', tx: 37, ty: 30, solid: true, script: 'gachapon' });
+  // Con el 100 % el gachapón ya está vacío y en su sitio hay una recreativa. Se decide al construir el mapa (no con texFn):
+  // así nadie ve el cambio, se la encuentra al volver a la isla
+  const maquina = completion().pct >= 100 ? 'recreativa' : 'gachapon';
+  m.ent({ id: maquina, tex: maquina, tx: 37, ty: 30, solid: true, script: maquina });
   m.ent({ id: 'kiosk', tex: 'kiosk', tx: 12, ty: 33, solid: true, script: 'aeroflot' });
   m.ent({ id: 'plane', tx: 17, ty: 36, script: 'plane' });
   m.ent({ id: 'gate_l', tx: 50, ty: 27, script: 'gate' });

@@ -4,8 +4,9 @@ import { State, GACHA, GIFTS, CHARACTERS, INVITE_READY, HATCH_CODE, SOCK_DESIGNS
 import { traceBeam } from './beam.js';
 import { UI } from './ui.js';
 import { Sound } from './audio.js';
-import { gachaIcon } from './art.js';
+import { gachaIcon, icon } from './art.js';
 import { buildMap, MAP_IDS } from './maps.js';
+import { PLACES } from './debug.js';
 import { fuxiaQuiz, GOAL } from './fuxia.js';
 
 const S = State;
@@ -1321,6 +1322,40 @@ export const SCRIPTS = {
     S.d.gacha.push(prize.id); S.save();
     give(`{gift} ${prize.name}`, true);
     await UI.say('', `¡Ha salido «${prize.name}»! Un regalo estupendo para Cait.`, { img: gachaIcon(prize.id) });
+  },
+
+  // La recreativa que sustituye al gachapón con el 100 %: «Maze», el primer juego de Colgadín (js/scenes/maze.js)
+  async recreativa(scene) {
+    if (!S.flag('metMaze')) {
+      await UI.say(C, [
+        '¿Y esto qué hace aquí? Juraría que esto antes era un gachapón.',
+        'Es una recreativa. En la pantalla pone «MAZE»… y sale un muñeco redondo entre manzanos.',
+        'Qué raro. Ese personaje me suena muchísimo.',
+      ]);
+      S.set('metMaze');
+    }
+    if (await UI.choose('', 'MAZE. No hace falta moneda. ¿Jugar?', ['¡Jugar!', 'Ahora no']) !== 0) return;
+    const t = scene.tileOf();
+    scene.startScene('maze', t.x, t.y);
+  },
+  async recreativaFin(scene) {
+    scene.noPet = true; // la estrellita no aparece a su lado hasta que la consigue
+    await UI.say(C, [
+      '¡El protagonista era yo! Más marrón y con menos píxeles de preocupación, pero yo.',
+      'Así que mi primera aventura la programó Cait: un servidor, unas manzanas y una estrella.',
+      'Y mira todo lo que ha venido después.',
+      'Un momento. ¿Qué es eso que brilla en la pantalla? Está… ¿saliendo?',
+    ]);
+    scene.noPet = false;
+    give('{estrella} La estrella de Maze', true);
+    await UI.say('', ['¡Colgadín consigue la estrella de Maze! Montado en ella puede volar a cualquier sitio.', 'Para usarla, abre el menú, entra en «Cosas» y pulsa «Volar». Luego elige destino… ¡y agárrate!'], { img: icon('estrella') });
+  },
+  // La estrella de la recreativa (menú, «Cosas»): elige destino y allá que va volando
+  async volar(scene) {
+    const c = await UI.choose(C, '¿Adónde me lleva la estrella?', [...PLACES.map((p) => p[0]), 'Aquí estoy bien']);
+    if (!PLACES[c]) return;
+    const [, map, tx, ty] = PLACES[c];
+    scene.fly(map, tx, ty);
   },
 
   // ---------------------------------------------------------- Aeropuerto

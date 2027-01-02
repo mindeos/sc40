@@ -1,5 +1,6 @@
 // Todo el pixel art del juego se genera por código: no hay ficheros de imagen.
 // PX es un lienzo de píxeles con primitivas sin suavizado.
+import { smallStar } from './maze-art.js';
 
 export function rng(seed) {
   let a = seed >>> 0;
@@ -79,10 +80,13 @@ const CHARS = {
   colgadin(p, dir, o) {
     const B = '#d8bb82', L = '#e8d3a2', D = '#b8975c';
     if (dir === 'side') {
-      p.px(BLACK, [3, 12 + o], [2, 13 + o]).px('#6b3fa0', [1, 14 + o], [1, 15 + o], [2, 15 + o]);
-      p.ell(9, 11 + o, 6, 5.5, B).ell(8, 8 + o, 3, 1.3, L);
-      p.ell(6.5, 11 + o, 2, 3.4, D);
-      p.px(BLACK, [12, 10 + o], [12, 11 + o], [15, 11 + o], [14, 12 + o], [13, 13 + o]);
+      // Lienzo de 20 de ancho (ver SIZE): una columna más a cada lado para que quepa la cola
+      p.ell(10, 11 + o, 6, 5.5, B).ell(9, 8 + o, 3, 1.3, L);
+      p.ell(7.5, 11 + o, 2, 3.4, D);
+      p.px(BLACK, [13, 10 + o], [13, 11 + o], [16, 11 + o], [15, 12 + o], [14, 13 + o]);
+      // Cola curvada hacia arriba, con el omamori morado atado
+      p.px(D, [6, 15 + o], [5, 15 + o], [4, 14 + o], [2, 14 + o], [1, 14 + o], [2, 13 + o]).px(B, [1, 13 + o], [1, 12 + o]);
+      p.px(BLACK, [3, 14 + o]).rect(3, 15 + o, 2, 2, '#6b3fa0');
     } else {
       p.ell(2.6, 11 + o, 1.8, 3.4, D).ell(15.4, 11 + o, 1.8, 3.4, D);
       p.ell(9, 11 + o, 6, 5.5, B).ell(8, 8 + o, 3, 1.3, L);
@@ -90,7 +94,10 @@ const CHARS = {
         p.px(BLACK, [6, 10 + o], [6, 11 + o], [11, 10 + o], [11, 11 + o], [8, 12 + o], [9, 12 + o]);
         p.px('#5a4636', [7, 14 + o], [8, 13 + o], [9, 13 + o], [10, 14 + o]);
       } else {
-        p.px(BLACK, [9, 13 + o], [10, 14 + o], [10, 15 + o]).px('#6b3fa0', [11, 16 + o], [10, 16 + o]);
+        // Cola (con su contorno, porque va sobre el cuerpo) y el omamori morado atado
+        p.px(INK, [11, 11 + o], [9, 12 + o], [10, 12 + o], [12, 12 + o], [8, 13 + o], [12, 13 + o], [8, 14 + o], [11, 14 + o]);
+        p.px(D, [9, 13 + o], [10, 13 + o], [11, 13 + o], [10, 14 + o]).px(L, [11, 12 + o]);
+        p.px(BLACK, [9, 14 + o]).rect(9, 15 + o, 2, 2, '#6b3fa0');
       }
     }
   },
@@ -370,7 +377,7 @@ function dog(p, dir, o, f, c) {
   }
 }
 
-const SIZE = { perrunfli: [26, 22] };
+const SIZE = { perrunfli: [26, 22], colgadin_side: [20, 18] }; // por personaje o por personaje_dirección
 // Personajes un 50 % más grandes que Colgadín: se dibujan con las mismas coordenadas de 18x18 sobre un lienzo mayor
 const SCALE = { peludito: 1.5, heladoncio: 1.5, heladoncioh: 1.5, ovejoncio: 1.5 };
 function scaled(p, k) {
@@ -437,7 +444,7 @@ function mouse(p, o, c, cl) {
 
 function charFrame(name, dir, f) {
   const k = SCALE[name] || 1;
-  const [w, h] = SIZE[name] || [Math.round(18 * k), Math.round(18 * k)];
+  const [w, h] = SIZE[`${name}_${dir}`] || SIZE[name] || [Math.round(18 * k), Math.round(18 * k)];
   let p = new PX(w, h);
   CHARS[name](k === 1 ? p : scaled(p, k), dir, f ? -1 : 0, f);
   p.outline(INK);
@@ -1328,6 +1335,23 @@ const OBJ = {
     p.rect(1, 10, 12, 12, '#e2574c').rect(1, 20, 12, 2, '#b83b33').rect(4, 14, 6, 4, '#3b2a20').rect(8, 12, 3, 2, '#ffe066');
     p.ell(7, 6, 6, 5.5, '#d7eefb');
     p.px('#f7a8c0', [4, 7], [5, 7], [4, 8], [5, 8]).px('#ffe066', [7, 5], [8, 5], [7, 6], [8, 6]).px('#6fb4ee', [9, 8], [10, 8], [9, 9]).px('#82cc6a', [6, 9], [7, 9]).px('#fff', [4, 3], [5, 2]);
+    return p.outline(INK);
+  },
+  estrella: () => smallStar(), // la de la recreativa, en la que vuela Colgadín al superarla
+  estrellita() { // la misma, en pequeño: acompaña a Colgadín cuando ya la tiene
+    const p = new PX(9, 9), rows = ['...a...', '...b...', 'aabbbaa', '.abbcd.', '..bcc..', '.ab.cd.', '.a...d.'], pal = { a: '#ffe36d', b: '#fece00', c: '#ffb600', d: '#ff9000' };
+    rows.forEach((r, y) => [...r].forEach((c, x) => { if (c !== '.') p.set(x + 1, y + 1, pal[c]); }));
+    return p.outline(INK);
+  },
+  recreativa() { // sustituye al gachapón con el 100 %
+    const p = new PX(18, 29), W = '#c8803c', D = '#7a4a20';
+    p.rect(2, 1, 14, 26, W).rect(1, 16, 16, 4, W).rect(2, 1, 1, 26, D).rect(15, 1, 1, 26, D);
+    p.rect(3, 2, 12, 4, '#fff3d6'); // rótulo: tres manzanas
+    for (const x of [4, 8, 12]) p.rect(x, 4, 2, 2, '#e2453a').px('#1f8a4c', [x + 1, 3]);
+    p.rect(3, 7, 12, 8, '#3b2a20').rect(4, 8, 10, 6, '#93dc58').px('#2f6b34', [4, 8], [5, 8], [4, 9], [12, 8], [13, 8], [13, 9], [9, 12], [10, 12], [9, 13], [10, 13]);
+    p.rect(6, 10, 3, 2, '#b07d4d').px('#5c452f', [5, 11], [8, 10]).px('#e2453a', [12, 11]).px('#ffcc00', [5, 13]);
+    p.rect(1, 16, 16, 1, '#e0ac6a').px('#2b2320', [5, 17], [5, 16]).px('#e2453a', [5, 15], [10, 17]).px('#3f8fe0', [12, 17]).px('#ffe066', [14, 17]);
+    p.rect(6, 21, 6, 5, D).px('#ffe066', [8, 23], [10, 23]).rect(2, 27, 14, 1, D);
     return p.outline(INK);
   },
   terminal() {

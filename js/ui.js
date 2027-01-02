@@ -2,8 +2,8 @@
 import { State, CHARACTERS, INVITE_READY, GACHA, GIFTS, ALBUM, TOTAL_SOCKS, SOCK_DESIGNS, SOCK_DESIGN } from './state.js';
 import { Input } from './input.js';
 import { Sound } from './audio.js';
-import { STEPS, PLACES, UNDO, skipTo, undoStep, teleport, reloadWorld, startParty, inviteAll } from './debug.js';
-import { completion } from './progress.js';
+import { STEPS, PLACES, UNDO, skipTo, undoStep, teleport, reloadWorld, startParty, inviteAll, complete100, completeMaze, restore100, has100Copy } from './debug.js';
+import { completion, BONUS } from './progress.js';
 import { gachaIcon, icon } from './art.js';
 
 const $ = (id) => document.getElementById(id);
@@ -357,7 +357,7 @@ export const UI = {
     let h = '';
     if (this.tab === 'prep') {
       const cp = completion();
-      h += `<h3>Juego completado: ${cp.pct} %</h3><div class="pct"><div style="width:${cp.pct}%"></div></div>`;
+      h += `<h3>Juego completado: ${cp.pct} %</h3><div class="pct"><div style="width:${Math.min(100, cp.pct)}%"></div></div>`;
       h += '<h3>La fiesta sorpresa de Cait</h3><ul>';
       h += li(d.invited.length === CHARACTERS.length, 'Invitados', `${d.invited.length}/${CHARACTERS.length}`);
       h += li(State.flag('gramola'), 'Música');
@@ -369,6 +369,7 @@ export const UI = {
       h += '</ul><h3>Para llegar al 100 %</h3><ul>';
       for (const p of cp.parts) h += li(p.done >= p.total, esc(p.name), `${Math.min(p.done, p.total)}/${p.total}`);
       h += '</ul>';
+      if (State.flag('metMaze')) h += `<h3>Más allá del 100 %</h3><ul>${li(State.flag('mazeDone'), 'Maze, la recreativa', `+${BONUS} %`)}</ul>`;
     } else if (this.tab === 'amigos') {
       h += '<ul>';
       for (const c of CHARACTERS) {
@@ -382,6 +383,7 @@ export const UI = {
       h += '</ul>';
     } else if (this.tab === 'cosas') {
       h += '<ul>';
+      if (State.flag('mazeDone')) h += `<li><span>${ic('estrella')}</span><span class="grow">La estrella de Maze <small>Te lleva volando a donde quieras</small></span><button class="btn" data-act="fly">Volar</button></li>`;
       if (State.flag('invites')) h += `<li><span>💌</span><span class="grow">Invitaciones <small>«Esta invitación NO ha sido generada con IA»</small></span><small>quedan ${CHARACTERS.length - d.invited.length}</small></li>`;
       h += `<li><span>🧦</span><span class="grow">Calcetines desparejados <small>Scooby da una moneda por cada pareja del mismo diseño</small></span><small>${d.socks.length}/${TOTAL_SOCKS}</small></li>`;
       SOCK_DESIGNS.forEach((name, i) => {
@@ -404,6 +406,7 @@ export const UI = {
       h += GACHA.map((g) => d.gacha.includes(g.id) ? `<figure><img src="${gachaIcon(g.id)}" alt=""><figcaption>${esc(g.name)}</figcaption></figure>` : '<figure class="todo"><div class="capsule">?</div><figcaption>???</figcaption></figure>').join('');
       h += '</div>';
     } else if (this.tab === 'debug') {
+      h += `<h3>Partida completa</h3><ul><li><span class="grow">Poner la partida al 100 % <small>(se guarda una copia de la tuya para volver a ella)</small></span>${has100Copy() ? '<button class="btn" data-act="back100">Volver a mi partida</button> ' : ''}<button class="btn" data-act="full100">Completar al 100 %</button></li><li><span class="grow">Superar la recreativa <small>(partida al 106 %, con la estrella para volar; también guarda la copia)</small></span><button class="btn" data-act="fullmaze">Superar Maze</button></li></ul>`;
       h += '<h3>Pruebas <small>(Saltar: da por hecho ese paso y los anteriores · Deshacer: vuelve a dejarla por hacer y te lleva allí)</small></h3><ul>';
       for (const s of STEPS) {
         const done = State.flag(s.flag);
@@ -438,6 +441,14 @@ export const UI = {
       State.save(); this.updateHud(); this.renderMenu();
     }
     if (b.dataset.act === 'invall') { inviteAll(); this.updateHud(); this.renderMenu(); }
+    if (b.dataset.act === 'full100') { complete100(); this.toggleMenu(false); reloadWorld(); }
+    if (b.dataset.act === 'fullmaze') { completeMaze(); this.toggleMenu(false); reloadWorld(); }
+    if (b.dataset.act === 'fly') {
+      this.toggleMenu(false);
+      const w = window.SC40.game.scene.getScene('world');
+      if (w.scene.isActive() && !w.gone && !w.flight) w.run('volar');
+    }
+    if (b.dataset.act === 'back100') { restore100(); this.toggleMenu(false); reloadWorld(); }
     if (b.dataset.act === 'party') { this.toggleMenu(false); startParty(); }
     if (b.dataset.act === 'coins') { State.d.coins += 5; State.save(); this.updateHud(); this.renderMenu(); }
     if (b.dataset.undo) { undoStep(b.dataset.undo); this.toggleMenu(false); reloadWorld(); }

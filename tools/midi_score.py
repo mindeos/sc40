@@ -110,7 +110,7 @@ def bass_from(chord_sounding, total):
     return out
 
 
-def midi_to_song(path, max_beats=None, drums_channel=9, roles=None, melody_shift=0, start_beat=None, bass_from_chords=False, bpm=None, vol=1.0, chord_shift=0, by_channel=False, beat=1, shift_all=False, carry=False, sub=4, arp=True):
+def midi_to_song(path, max_beats=None, drums_channel=9, roles=None, melody_shift=0, start_beat=None, bass_from_chords=False, bpm=None, vol=1.0, chord_shift=0, by_channel=False, beat=1, shift_all=False, carry=False, sub=4, arp=True, split=None):
     """roles (opcional, para arreglos con varias pistas): dict con listas de nº de pista
          melody: pistas de melodía por orden de prioridad (si la primera calla, suena la siguiente)
          bass:   pistas del bajo
@@ -128,11 +128,14 @@ def midi_to_song(path, max_beats=None, drums_channel=9, roles=None, melody_shift
              izquierda) se conservan desde el inicio del bucle en vez de descartarse; así la vuelta no deja un hueco.
        sub: pasos por negra (4 = semicorcheas). 12 para canciones con tresillos, que en semicorcheas salen cojos; los
              arpegios de los acordes siguen yendo a semicorcheas.
-       arp: False si la pista de acordes es en realidad una segunda voz: suena con sus propios ataques, sin arpegiar."""
+       arp: False si la pista de acordes es en realidad una segunda voz: suena con sus propios ataques, sin arpegiar.
+       split: (pista, nota, nueva): las notas de esa pista por debajo de `nota` pasan a la pista `nueva` (para un teclado que
+             lleva melodía y bajo en la misma pista)."""
     div, midi_bpm, notes = read_midi(path)
     bpm = bpm or midi_bpm / beat
     if by_channel: notes = [(a, b, n, ch, ch) for a, b, n, _, ch in notes]
     notes = [n for n in notes if n[4] != drums_channel]
+    if split: notes = [(a, b, n, split[2] if tr == split[0] and n < split[1] else tr, ch) for a, b, n, tr, ch in notes]
     if start_beat and carry:  # las notas que suenan al empezar se recortan al inicio del bucle
         s0 = start_beat * div
         notes = [(max(a, s0), b, *r) for a, b, *r in notes if b > s0 + div / 8]
